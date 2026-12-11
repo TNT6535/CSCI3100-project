@@ -22,4 +22,7 @@ test:
 
 production:
   <<: *default
-  database: storage/production.sqlite3
+  # On a host with a persistent volume, set SQLITE_DATABASE_PATH to the mounted
+  # path (for example /data/production.sqlite3). On Render's free plan the
+  # default storage/ path is ephemeral and is rebuilt by `rake deploy:boot`.
+  database: <%= ENV.fetch("SQLITE_DATABASE_PATH", "storage/production.sqlite3") %>

@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: csci3100-expense-claims
+    runtime: ruby
+    plan: free
+    buildCommand: "bundle install && bundle exec rails assets:precompile && bundle exec rails assets:clean"
+    startCommand: "bundle exec rake deploy:boot && bundle exec rails server -b 0.0.0.0 -p $PORT"
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      - key: RAILS_ENV
+        value: production
+      - key: RAILS_SERVE_STATIC_FILES
+        value: "true"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: SECRET_KEY_BASE
+        generateValue: true

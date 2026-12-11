@@ -20,8 +20,10 @@ Rails.application.configure do
   # key such as config/credentials/production.key. This key is used to decrypt credentials (and other encrypted files).
   # config.require_master_key = true
 
-  # Disable serving static files from `public/`, relying on NGINX/Apache to do so instead.
-  # config.public_file_server.enabled = false
+  # Serve compiled assets directly from public/ when the platform does not put
+  # a separate web server in front of Puma (Render, Railway, Fly). Render sets
+  # RAILS_SERVE_STATIC_FILES=true.
+  config.public_file_server.enabled = ENV.fetch("RAILS_SERVE_STATIC_FILES", "true") == "true"
 
   # Compress CSS using a preprocessor.
   # config.assets.css_compressor = :sass
@@ -41,7 +43,9 @@ Rails.application.configure do
   # config.assume_ssl = true
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  config.force_ssl = true
+  # Render terminates TLS and forwards X-Forwarded-Proto: https. FORCE_SSL=false
+  # exists only so a production build can be smoke-tested locally without TLS.
+  config.force_ssl = ENV.fetch("FORCE_SSL", "true") == "true"
 
   # Log to STDOUT by default
   config.logger = ActiveSupport::Logger.new(STDOUT)
