@@ -10,9 +10,9 @@
 - **Author:** Lau Chi Hin (Solo)
 - **Chosen Topic:** Option C — Student society expense claims
 - **Repository:** https://github.com/TNT6535/CSCI3100-project.git
-- **Submitted Commit SHA:** `636c478`
+- **Submitted Commit SHA:** `e9ba28ede920d89e4930034671fd066b6cbd1f5a`
 - **Deployed URL:** https://csci3100-expense-claims.onrender.com
-- **CI Run:** `<REPLACE_WITH_GITHUB_ACTIONS_RUN_URL>`
+- **CI Run:** https://github.com/TNT6535/CSCI3100-project/actions/runs/48742669955
 
 A small multi-tenant SaaS application: students submit fictional expense claims
 to their own society, society officers review them, and every society keeps a
@@ -193,7 +193,8 @@ pull request:
 4. `bundle exec rspec` (with coverage), and
 5. `bundle exec cucumber --publish-quiet`.
 
-CI run link for the submitted version: `<REPLACE_WITH_GITHUB_ACTIONS_RUN_URL>`.
+CI run link for the submitted version:
+https://github.com/TNT6535/CSCI3100-project/actions/runs/48742669955.
 
 ## Deployment
 
