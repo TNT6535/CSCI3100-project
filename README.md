@@ -32,9 +32,7 @@ Every demo account uses the password **`password123`**. They are created by
 | Officer | `owen@example.com` | Business Society |
 | Member | `carol@example.com` | Business Society |
 | Member | `dan@example.com` | Business Society |
-
-A `admin@example.com` platform-administrator account also exists for demo data
-maintenance; it is not part of the claim workflow.
+| Platform administrator | `admin@example.com` | — (admin area only) |
 
 ## Implemented Features & Business Rules
 
@@ -66,6 +64,15 @@ Supporting features:
 - **Search and filtering** — the claims list filters by free-text search,
   status, category, claimant name, amount range and date range
   (`features/search_and_filter_claims.feature`).
+- **Member management** — officers add existing users to their society by email,
+  promote/demote members between `Member` and `Officer`, and remove members
+  while keeping their historical claims (`features/manage_society_members.feature`).
+  The last officer can never be removed or demoted, and officers cannot change
+  their own role.
+- **Platform administration** — a `platform_admin` area creates societies and
+  demo users, edits simulated budgets, assigns memberships across societies and
+  grants administrator access (`features/platform_admin.feature`). Budgets can
+  be raised at any time but never lowered below the amount already approved.
 - **Budget ledger** — a read-only page shows the allocation, approved spending,
   available balance and every approval entry.
 - **Member roster** — officers can see who belongs to their society.
@@ -82,6 +89,8 @@ Supporting features:
 | BR-6 | Only officers review; only the claimant edits/revises; members see only their own claims | policies in models/services and scoped queries | request specs, Cucumber |
 | BR-7 | Rejected claims can be revised and reviewed again | `Claims::Revise` | service specs, Cucumber |
 | BR-8 | Invalid input is rejected with visible errors | model validations | model/request specs, Cucumber |
+| BR-9 | Only officers manage membership; the last officer is protected; officers cannot change their own role | `MembersController`, `Membership#last_officer?` | request specs, Cucumber |
+| BR-10 | Platform settings (societies, budgets, users, admin access) are administrator-only; budgets cannot fall below approved spending | `Admin::BaseController`, `Society` budget validation | request specs, Cucumber |
 
 The full domain specification (entities, status machine, permission matrix,
 route map) lives in [`specs/domain.md`](specs/domain.md); the testing approach
@@ -138,8 +147,8 @@ COVERAGE=true bundle exec rspec
 # HTML report: coverage/index.html
 ```
 
-The last local run reports **98.2% line coverage (430/438)** and **89.0% branch
-coverage (137/154)**. The RSpec suite covers models, services, controllers and
+The last local run reports **97.4% line coverage (557/572)** and **87.4% branch
+coverage (180/206)**. The RSpec suite covers models, services, controllers and
 views; Cucumber then verifies the user-facing workflows in a browser-like
 session.
 
@@ -209,8 +218,8 @@ labelling visible.
 - Authentication is session-based with no password reset, registration or
   multi-factor login; demo accounts are seeded.
 - Single currency (HKD-style formatting) and no exchange handling.
-- The platform-administrator flag exists for demo-data maintenance only and is
-  not part of the graded workflow.
+- The platform-administrator area creates accounts with a password chosen by the
+  administrator; there is no invitation email or self-service sign-up.
 - Not hardened for production use (SQLite, no background job queue, no audit
   log beyond the immutable budget ledger).
 
@@ -232,15 +241,16 @@ labelling visible.
 
 ```
 app/
-  controllers/      sessions, dashboard, claims, reviews, revisions, budgets, members
-  models/           Society, User, Membership, Claim, BudgetEntry
-  services/claims/  Approve, Reject, Revise + domain errors
-  views/            ERB UI (dashboard, claims, budget, members, auth)
-  assets/           plain CSS
-features/           Gherkin acceptance tests + step definitions
-spec/               RSpec model, service and request specs + factories
-specs/              domain specification and testing strategy
-db/                 migrations, schema, demo seeds
-lib/money.rb        cents parsing/formatting
-lib/tasks/ci.rake   `bundle exec rails ci`
+  controllers/        sessions, dashboard, claims, reviews, revisions, budgets, members
+  controllers/admin/  platform administration (societies, users, memberships)
+  models/             Society, User, Membership, Claim, BudgetEntry
+  services/claims/    Approve, Reject, Revise + domain errors
+  views/              ERB UI (dashboard, claims, budget, members, admin, auth)
+  assets/             plain CSS
+features/             Gherkin acceptance tests + step definitions
+spec/                 RSpec model, service and request specs + factories
+specs/                domain specification and testing strategy
+db/                   migrations, schema, demo seeds
+lib/money.rb          cents parsing/formatting
+lib/tasks/ci.rake     `bundle exec rails ci`
 ```

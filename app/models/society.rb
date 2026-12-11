@@ -15,6 +15,30 @@ class Society < ApplicationRecord
   validates :slug, presence: true, uniqueness: true, format: { with: SLUG_FORMAT }
   validates :budget_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
+  # Platform-admin forms edit the budget in dollars, so "Budget" is the label
+  # shown in validation messages instead of the underlying column name.
+  def self.human_attribute_name(attribute, options = {})
+    return "Budget" if attribute.to_s == "budget_cents"
+
+    super
+  end
+
+  # The only allocation change that would make the ledger inconsistent.
+  validate :budget_cannot_fall_below_spent, on: :update
+
+  # Virtual attribute for the admin budget form, e.g. "1,000.00".
+  def budget
+    return @budget_input if defined?(@budget_input) && !@budget_input.nil?
+    return nil if budget_cents.nil?
+
+    Kernel.format("%.2f", budget_cents / 100.0)
+  end
+
+  def budget=(value)
+    @budget_input = value
+    self.budget_cents = Money.to_cents(value)
+  end
+
   # Uses the slug instead of the numeric id in URL helpers.
   def to_param
     slug
@@ -62,5 +86,14 @@ class Society < ApplicationRecord
   # Derives a URL-safe slug from the name when one was not supplied.
   def assign_slug
     self.slug = name.to_s.parameterize if slug.blank?
+  end
+
+  # The allocation may be raised at any time, but lowering it below the amount
+  # already approved would make the available balance negative.
+  def budget_cannot_fall_below_spent
+    return unless budget_cents_changed?
+    return if budget_cents.nil? || budget_cents >= spent_cents
+
+    errors.add(:budget_cents, "cannot be less than the amount already approved")
   end
 end

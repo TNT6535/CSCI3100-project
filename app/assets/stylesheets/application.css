@@ -234,6 +234,17 @@ input:focus, textarea:focus, select:focus { outline: 2px solid #b9c7ff; border-c
 .review-panel { border-left: 4px solid var(--brand); }
 .ledger-note { background: #f2f6ff; border-radius: 8px; padding: 10px 12px; font-size: 14px; }
 
+/* Member management / admin tables */
+.row-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.row-actions form { display: inline; margin: 0; }
+.row-actions select { width: auto; padding: 5px 8px; font-size: 13px; }
+.membership-chip { display: inline-flex; align-items: center; gap: 6px; margin: 2px 4px 2px 0; font-size: 13px; }
+form.inline { display: inline; margin: 0; }
+label.inline { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+label.inline input[type="checkbox"] { width: auto; }
+/* Forms nested inside a card should not draw a second bordered box. */
+.card .form { border: 0; padding: 0; max-width: none; }
+
 /* Sign-in */
 .auth-card {
   background: var(--surface);

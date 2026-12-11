@@ -1,0 +1,11 @@
+<% content_for :title, "New society" %>
+
+<div class="page-header">
+  <div>
+    <h1>New society</h1>
+    <p class="subtitle">Create a tenant with its own members, claims and budget</p>
+  </div>
+  <%= link_to "Back to admin", admin_root_path, class: "btn" %>
+</div>
+
+<%= render "form", society: @society, submit_label: "Create society" %>

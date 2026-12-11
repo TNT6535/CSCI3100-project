@@ -126,18 +126,22 @@ Revising **creates a new Claim row**; the rejected row is kept for history.
 | BR-6 | **Role enforcement.** Only an officer of the claim's society may approve or reject; only the claimant may edit or revise. Members see only their own claims; officers see all claims of their society. | policies / scopes, controllers, request specs |
 | BR-7 | **Rejected claims are revisable and re-reviewable.** Revising a rejected claim creates one `revised` claim that can be approved or rejected again; the rejected row is kept for history. | `Claims::Revise`, unique index on `claims.previous_claim_id` |
 | BR-8 | **Input validation.** Invalid amounts, categories, dates or missing receipt references are rejected with visible errors and never persist. | model validations, request specs |
+| BR-9 | **Officer-managed membership.** Only an officer of a society may add, re-role or remove its members. The last officer cannot be removed or demoted, officers cannot change their own role, and removing a member keeps their historical claims. | `MembersController`, `Membership#last_officer?` |
+| BR-10 | **Protected platform settings.** Only platform administrators may create societies, edit budgets, create users, assign memberships or grant administrator access. A budget can never be lowered below the amount already approved, and an administrator cannot revoke their own administrator access. | `Admin::BaseController`, `Society` budget validation |
 
 ## Permissions matrix
 
-| Action | Member (own claim) | Member (other claim) | Officer (same society) | Officer (own claim) | Non-member |
-| --- | --- | --- | --- | --- | --- |
-| View society claims | own only | ✗ 404 | all | all | ✗ 404 |
-| Submit claim | ✓ | — | ✓ | ✓ | ✗ 404 |
-| Edit `submitted` claim | ✓ | ✗ 404 | ✓ | ✓ | ✗ |
-| Revise `rejected` claim | ✓ | ✗ 404 | ✓ | ✓ | ✗ |
-| Approve / reject | ✗ 403 | ✗ 404 | ✓ | ✗ BR-2 | ✗ 404 |
-| View budget ledger | ✓ (read-only summary) | ✗ | ✓ | ✓ | ✗ 404 |
-| View member roster | ✗ 403 | ✗ | ✓ | ✓ | ✗ 404 |
+| Action | Member (own claim) | Member (other claim) | Officer (same society) | Officer (own claim) | Non-member | Platform admin |
+| --- | --- | --- | --- | --- | --- | --- |
+| View society claims | own only | ✗ 404 | all | all | ✗ 404 | (not a member) |
+| Submit claim | ✓ | — | ✓ | ✓ | ✗ 404 | — |
+| Edit `submitted` claim | ✓ | ✗ 404 | ✓ | ✓ | ✗ | — |
+| Revise `rejected` claim | ✓ | ✗ 404 | ✓ | ✓ | ✗ | — |
+| Approve / reject | ✗ 403 | ✗ 404 | ✓ | ✗ BR-2 | ✗ 404 | — |
+| View budget ledger | ✓ (read-only summary) | ✗ | ✓ | ✓ | ✗ 404 | — |
+| View member roster | ✗ 403 | ✗ | ✓ | ✓ | ✗ 404 | — |
+| Add / re-role / remove members | ✗ 403 | ✗ | ✓ (not own role) | ✓ (not own role) | ✗ 404 | — |
+| Create societies, edit budgets, manage users and memberships | ✗ 403 | ✗ 403 | ✗ 403 | ✗ 403 | ✗ 403 | ✓ |
 
 ## Search and filtering
 
@@ -168,4 +172,19 @@ GET    /societies/:society_slug/claims/:id/revise          claim_revisions#new
 POST   /societies/:society_slug/claims/:id/revise          claim_revisions#create
 GET    /societies/:society_slug/budget                     budgets#show
 GET    /societies/:society_slug/members                    members#index
+POST   /societies/:society_slug/members                    members#create
+PATCH  /societies/:society_slug/members/:id                members#update
+DELETE /societies/:society_slug/members/:id                members#destroy
+
+GET    /admin                                              admin/dashboard#show
+GET    /admin/societies/new                                admin/societies#new
+POST   /admin/societies                                    admin/societies#create
+GET    /admin/societies/:slug/edit                         admin/societies#edit
+PATCH  /admin/societies/:slug                              admin/societies#update
+GET    /admin/users                                        admin/users#index
+GET    /admin/users/new                                    admin/users#new
+POST   /admin/users                                        admin/users#create
+PATCH  /admin/users/:id                                    admin/users#update
+POST   /admin/memberships                                  admin/memberships#create
+DELETE /admin/memberships/:id                              admin/memberships#destroy
 ```

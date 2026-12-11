@@ -34,4 +34,23 @@ RSpec.describe Membership do
 
     expect(other).to be_valid
   end
+
+  describe "#last_officer?" do
+    it "is true when it is the only officer of the society" do
+      membership = create(:membership, role: :officer)
+
+      expect(membership).to be_last_officer
+    end
+
+    it "is false when another officer exists" do
+      membership = create(:membership, role: :officer)
+      create(:membership, society: membership.society, role: :officer)
+
+      expect(membership.reload).not_to be_last_officer
+    end
+
+    it "is false for members" do
+      expect(create(:membership, role: :member)).not_to be_last_officer
+    end
+  end
 end

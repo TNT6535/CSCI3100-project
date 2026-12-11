@@ -1,0 +1,52 @@
+<% content_for :title, "New user" %>
+
+<div class="page-header">
+  <div>
+    <h1>New user</h1>
+    <p class="subtitle">Create a demo account for a student</p>
+  </div>
+  <%= link_to "Back to users", admin_users_path, class: "btn" %>
+</div>
+
+<%= form_with model: [:admin, @user], scope: :user, class: "form" do |f| %>
+  <% if @user.errors.any? %>
+    <div class="errors" role="alert">
+      <h2><%= pluralize(@user.errors.count, "error") %> stopped this user from being saved</h2>
+      <ul>
+        <% @user.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :name, "Name" %>
+    <%= f.text_field :name, required: true %>
+  </div>
+
+  <div class="field">
+    <%= f.label :email, "Email" %>
+    <%= f.email_field :email, required: true %>
+  </div>
+
+  <div class="field">
+    <%= f.label :password, "Password" %>
+    <%= f.password_field :password, required: true %>
+  </div>
+
+  <div class="field">
+    <%= f.label :password_confirmation, "Password confirmation" %>
+    <%= f.password_field :password_confirmation, required: true %>
+  </div>
+
+  <div class="field">
+    <label class="inline">
+      <%= f.check_box :platform_admin %> Platform administrator
+    </label>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit "Create user", class: "btn btn-primary" %>
+  </div>
+<% end %>

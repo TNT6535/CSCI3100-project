@@ -1,0 +1,13 @@
+<% content_for :title, "Edit society" %>
+
+<div class="page-header">
+  <div>
+    <h1>Edit <%= @society.name %></h1>
+    <p class="subtitle">Adjust the name, description or simulated budget</p>
+  </div>
+  <%= link_to "Back to admin", admin_root_path, class: "btn" %>
+</div>
+
+<%= render "shared/budget_summary", society: @society %>
+
+<%= render "form", society: @society, submit_label: "Update society" %>

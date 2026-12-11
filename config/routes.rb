@@ -26,7 +26,17 @@ Rails.application.routes.draw do
 
     # Member-facing budget summary and ledger.
     resource :budget, only: :show, controller: "budgets"
-    # Officer-only roster.
-    resources :members, only: :index
+
+    # Officer-only roster: list, add, change role, remove.
+    resources :members, only: %i[index create update destroy]
+  end
+
+  # Platform administration. Only users with platform_admin = true may enter.
+  namespace :admin do
+    root "dashboard#show"
+
+    resources :societies, only: %i[new create edit update]
+    resources :users, only: %i[index new create update]
+    resources :memberships, only: %i[create destroy]
   end
 end

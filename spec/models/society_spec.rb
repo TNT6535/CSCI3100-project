@@ -63,4 +63,57 @@ RSpec.describe Society do
     expect(society.claims_for(officer).count).to eq(2)
     expect(society.claims_for(nil)).to be_empty
   end
+
+  describe "the budget virtual attribute" do
+    it "parses a dollar string into cents" do
+      society = build(:society, budget_cents: 0)
+      society.budget = "1,250.50"
+
+      expect(society.budget_cents).to eq(125_050)
+    end
+
+    it "formats the stored cents for a form" do
+      expect(build(:society, budget_cents: 100_000).budget).to eq("1000.00")
+      expect(build(:society, budget_cents: nil).budget).to be_nil
+    end
+
+    it "uses 'Budget' in validation messages" do
+      society = build(:society, budget_cents: -1)
+
+      expect(society).not_to be_valid
+      expect(society.errors.full_messages).to include("Budget must be greater than or equal to 0")
+    end
+  end
+
+  describe "budget changes" do
+    it "can be raised at any time" do
+      society = create(:society, budget_cents: 100_000)
+
+      expect(society.update(budget: "1,200.00")).to be(true)
+      expect(society.reload.budget_cents).to eq(120_000)
+    end
+
+    it "cannot fall below the amount already approved" do
+      society = create(:society, budget_cents: 100_000)
+      officer = create(:user)
+      create(:membership, user: officer, society: society, role: :officer)
+      claim = create(:claim, society: society, claimant: create(:user), amount_cents: 30_000)
+      create(:budget_entry, claim: claim, society: society, approved_by: officer, amount_cents: -30_000)
+
+      expect(society.update(budget: "200.00")).to be(false)
+      expect(society.errors[:budget_cents]).to include("cannot be less than the amount already approved")
+      expect(society.reload.budget_cents).to eq(100_000)
+    end
+
+    it "allows lowering to exactly the approved amount" do
+      society = create(:society, budget_cents: 100_000)
+      officer = create(:user)
+      create(:membership, user: officer, society: society, role: :officer)
+      claim = create(:claim, society: society, claimant: create(:user), amount_cents: 30_000)
+      create(:budget_entry, claim: claim, society: society, approved_by: officer, amount_cents: -30_000)
+
+      expect(society.update(budget: "300.00")).to be(true)
+      expect(society.reload.available_balance_cents).to eq(0)
+    end
+  end
 end

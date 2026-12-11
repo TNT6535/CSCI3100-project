@@ -1,0 +1,40 @@
+<%#
+  Shared society form for the admin area.
+  Locals: society, submit_label.
+%>
+<%= form_with model: [:admin, society], scope: :society, class: "form" do |f| %>
+  <% if society.errors.any? %>
+    <div class="errors" role="alert">
+      <h2><%= pluralize(society.errors.count, "error") %> stopped this society from being saved</h2>
+      <ul>
+        <% society.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :name, "Name" %>
+    <%= f.text_field :name, required: true %>
+  </div>
+
+  <div class="field">
+    <%= f.label :slug, "URL slug (optional)" %>
+    <%= f.text_field :slug, placeholder: "engineering-society" %>
+  </div>
+
+  <div class="field">
+    <%= f.label :budget, "Budget" %>
+    <%= f.text_field :budget, inputmode: "decimal", placeholder: "1,000.00" %>
+  </div>
+
+  <div class="field">
+    <%= f.label :description, "Description" %>
+    <%= f.text_area :description, rows: 3 %>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit submit_label, class: "btn btn-primary" %>
+  </div>
+<% end %>

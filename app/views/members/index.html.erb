@@ -11,6 +11,32 @@
 </div>
 
 <section class="card">
+  <h2>Add a member</h2>
+  <p class="muted">
+    The person must already have a demo account. Adding them gives access to
+    this society; their existing claims in other societies are unaffected.
+  </p>
+
+  <%= form_with url: society_members_path(@society), method: :post, scope: :membership, class: "inline-form" do |f| %>
+    <div class="field">
+      <%= f.label :email, "Email" %>
+      <%= f.email_field :email, placeholder: "member@example.com", required: true %>
+    </div>
+    <div class="field">
+      <%= f.label :role, "Role" %>
+      <%= f.select :role, Membership.roles.keys.map { |role| [role.humanize, role] } %>
+    </div>
+    <%= f.submit "Add member", class: "btn btn-primary" %>
+  <% end %>
+</section>
+
+<section class="card">
+  <h2>Roster</h2>
+  <p class="muted">
+    A society always keeps at least one officer. Removing a member does not
+    delete the claims they already submitted.
+  </p>
+
   <table class="table">
     <thead>
       <tr>
@@ -18,6 +44,7 @@
         <th>Email</th>
         <th>Role</th>
         <th>Member since</th>
+        <th></th>
       </tr>
     </thead>
     <tbody>
@@ -27,6 +54,26 @@
           <td><%= membership.user.email %></td>
           <td><%= role_badge(membership.role) %></td>
           <td><%= short_date(membership.created_at.to_date) %></td>
+          <td>
+            <% if membership.user_id == current_user.id %>
+              <span class="muted">This is you</span>
+            <% else %>
+              <div class="row-actions">
+                <%= form_with url: society_member_path(@society, membership), method: :patch, scope: :membership, class: "inline" do |f| %>
+                  <%= f.select :role,
+                               Membership.roles.keys.map { |role| [role.humanize, role] },
+                               { selected: membership.role },
+                               { "aria-label" => "Role for #{membership.user.name}" } %>
+                  <%= f.submit "Update role", class: "btn btn-small" %>
+                <% end %>
+                <%= button_to "Remove",
+                              society_member_path(@society, membership),
+                              method: :delete,
+                              class: "btn btn-small btn-danger",
+                              form: { class: "inline" } %>
+              </div>
+            <% end %>
+          </td>
         </tr>
       <% end %>
     </tbody>

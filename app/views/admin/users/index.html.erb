@@ -1,0 +1,50 @@
+<% content_for :title, "Users" %>
+
+<div class="page-header">
+  <div>
+    <h1>Users</h1>
+    <p class="subtitle">Create demo accounts and grant platform-administrator access</p>
+  </div>
+  <div class="actions">
+    <%= link_to "New user", new_admin_user_path, class: "btn btn-primary" %>
+    <%= link_to "Back to admin", admin_root_path, class: "btn" %>
+  </div>
+</div>
+
+<section class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Memberships</th>
+        <th>Administrator</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @users.each do |user| %>
+        <tr>
+          <td><%= user.name %></td>
+          <td><%= user.email %></td>
+          <td>
+            <% user.memberships.each do |membership| %>
+              <span class="badge"><%= membership.society.name %> · <%= membership.role %></span>
+            <% end %>
+          </td>
+          <td>
+            <% if user == current_user %>
+              <span class="muted">Your account</span>
+            <% else %>
+              <%= form_with model: [:admin, user], scope: :user, method: :patch, class: "inline" do |f| %>
+                <label class="inline">
+                  <%= f.check_box :platform_admin %> Administrator
+                </label>
+                <%= f.submit "Save", class: "btn btn-small" %>
+              <% end %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

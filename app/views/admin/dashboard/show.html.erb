@@ -1,0 +1,121 @@
+<% content_for :title, "Platform administration" %>
+
+<div class="page-header">
+  <div>
+    <h1>Platform administration</h1>
+    <p class="subtitle">Course demonstration · platform administrators only</p>
+  </div>
+  <div class="actions">
+    <%= link_to "Manage users", admin_users_path, class: "btn" %>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <section class="card">
+    <h2>Create a society</h2>
+    <%= form_with url: admin_societies_path, scope: :society, class: "form" do |f| %>
+      <div class="field">
+        <%= f.label :name, "Name" %>
+        <%= f.text_field :name, required: true, placeholder: "Engineering Society" %>
+      </div>
+      <div class="field">
+        <%= f.label :budget, "Budget" %>
+        <%= f.text_field :budget, inputmode: "decimal", placeholder: "1,000.00" %>
+      </div>
+      <div class="field">
+        <%= f.label :description, "Description" %>
+        <%= f.text_area :description, rows: 2 %>
+      </div>
+      <%= f.submit "Create society", class: "btn btn-primary" %>
+    <% end %>
+  </section>
+
+  <section class="card">
+    <h2>Add a user to a society</h2>
+    <p class="muted">The user account must already exist.</p>
+    <%= form_with url: admin_memberships_path, scope: :membership, class: "form" do |f| %>
+      <div class="field">
+        <%= f.label :email, "Email" %>
+        <%= f.email_field :email, required: true, placeholder: "person@example.com" %>
+      </div>
+      <div class="field">
+        <%= f.label :society_id, "Society" %>
+        <%= f.select :society_id, @societies.map { |society| [society.name, society.id] } %>
+      </div>
+      <div class="field">
+        <%= f.label :role, "Role" %>
+        <%= f.select :role, Membership.roles.keys.map { |role| [role.humanize, role] } %>
+      </div>
+      <%= f.submit "Add to society", class: "btn btn-primary" %>
+    <% end %>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Societies</h2>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Society</th>
+        <th>Members</th>
+        <th>Allocated</th>
+        <th>Approved</th>
+        <th>Available</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @societies.each do |society| %>
+        <tr>
+          <td><%= society.name %></td>
+          <td><%= society.memberships.count %></td>
+          <td class="amount"><%= money(society.budget_cents) %></td>
+          <td class="amount"><%= money(society.spent_cents) %></td>
+          <td class="amount"><%= money(society.available_balance_cents) %></td>
+          <td><%= link_to "Edit", edit_admin_society_path(society) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Users and memberships</h2>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Administrator</th>
+        <th>Memberships</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @users.each do |user| %>
+        <tr>
+          <td><%= user.name %></td>
+          <td><%= user.email %></td>
+          <td>
+            <% if user.platform_admin? %>
+              <span class="badge badge-role-officer">ADMIN</span>
+            <% else %>
+              <span class="muted">—</span>
+            <% end %>
+          </td>
+          <td>
+            <% user.memberships.each do |membership| %>
+              <span class="membership-chip">
+                <%= membership.society.name %> · <%= membership.role %>
+                <%= button_to "Remove from #{membership.society.name}",
+                              admin_membership_path(membership),
+                              method: :delete,
+                              class: "btn btn-small btn-danger",
+                              form: { class: "inline" } %>
+              </span>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

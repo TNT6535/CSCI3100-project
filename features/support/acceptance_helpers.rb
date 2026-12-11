@@ -18,11 +18,12 @@ module AcceptanceHelpers
   end
 
   # Creates a person and optionally their membership in a society.
-  def create_person(name:, email:, society: nil, role: nil)
+  def create_person(name:, email:, society: nil, role: nil, platform_admin: false)
     user = User.find_or_initialize_by(email: email)
     user.name = name
     user.password = DEFAULT_PASSWORD
     user.password_confirmation = DEFAULT_PASSWORD
+    user.platform_admin = platform_admin
     user.save!
 
     if society && role
@@ -32,6 +33,14 @@ module AcceptanceHelpers
     end
 
     user
+  end
+
+  # The membership of the person with this email in the named society, or nil.
+  def membership_for(email, society_name)
+    society = Society.find_by(name: society_name)
+    return nil if society.nil?
+
+    society.memberships.includes(:user).find { |membership| membership.user.email == email.to_s.downcase }
   end
 
   # Creates a claim on behalf of the given user in the user's first society.
