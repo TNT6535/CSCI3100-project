@@ -10,8 +10,8 @@
 - **Author:** Lau Chi Hin (Solo)
 - **Chosen Topic:** Option C — Student society expense claims
 - **Repository:** https://github.com/TNT6535/CSCI3100-project.git
-- **Submitted Commit SHA:** `<REPLACE_WITH_COMMIT_SHA>`
-- **Deployed URL:** `<REPLACE_WITH_DEPLOYED_URL>`
+- **Submitted Commit SHA:** `636c478`
+- **Deployed URL:** https://csci3100-expense-claims.onrender.com
 - **CI Run:** `<REPLACE_WITH_GITHUB_ACTIONS_RUN_URL>`
 
 A small multi-tenant SaaS application: students submit fictional expense claims
@@ -197,7 +197,7 @@ CI run link for the submitted version: `<REPLACE_WITH_GITHUB_ACTIONS_RUN_URL>`.
 
 ## Deployment
 
-Deployed URL: `<REPLACE_WITH_DEPLOYED_URL>` (to be filled after deployment).
+Deployed URL: **https://csci3100-expense-claims.onrender.com**
 
 The application is deployed on **Render** (free Ruby web service) through the
 [`render.yaml`](render.yaml) blueprint. Render builds with
