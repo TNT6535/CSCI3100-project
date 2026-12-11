@@ -270,6 +270,25 @@ does not claim official CUHK status.
   reviewed, run locally (`bundle exec rails ci`) and corrected by the student, who is
   responsible for the correctness, testing and originality of the submission.
 
+## Development steps with AI
+
+> Steps skiping some part of implementation such as `Data layer`.
+
+1. Write AGENTS.md and provide background informations (requirements and proposal) of this project. Explicit constraints project direction.
+2. (AI) Produces `specs/domain.md`, `specs/testing-strategy.md`. Human comfirmed.
+3. Implement Gherkin of 3 user stories.
+4. Implementation `model/service/request specs`and use AI implementation till pass. Then add the Cucumber step definitions.
+5. Human testing and debug.
+6. (AI) Add new functions and (Human) test to improve user-friendly.
+7. GitHub Actions + SimpleCov to fix Ruby/linux platform issue.
+8. Deploy the app to web service. (`render.yaml` + `deploy:boot`)
+9. Fix remaining bugs that discovered.
+10. Complete `README.md`, commit/push, submit SHA and demo recording.
+
+## AI Collaboration Methods
+
+> AI was provided requirements, AGENTS.md and user stories; Implement every function with feature/spec -> code implementation; Human check diff, run test, perform manual verification and corrections, and take responsibility for accuracy.
+
 ## Repository Layout
 
 ```
