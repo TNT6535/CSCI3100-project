@@ -10,7 +10,7 @@
 - **Author:** Lau Chi Hin (Solo)
 - **Chosen Topic:** Option C — Student society expense claims
 - **Repository:** https://github.com/TNT6535/CSCI3100-project.git
-- **Submitted Commit SHA:** `e9ba28ede920d89e4930034671fd066b6cbd1f5a`
+- **Submitted Commit SHA:** `d22d2d612c3883f106e0c037770ff104d5651c21`
 - **Deployed URL:** https://csci3100-expense-claims.onrender.com
 - **CI Run:** https://github.com/TNT6535/CSCI3100-project/actions/runs/48742669955
 
