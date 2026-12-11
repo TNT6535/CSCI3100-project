@@ -1,0 +1,43 @@
+<% content_for :title, "Budget" %>
+
+<div class="page-header">
+  <div>
+    <h1>Budget</h1>
+    <p class="subtitle"><%= @society.name %> · simulated allocation, no real money</p>
+  </div>
+  <div class="actions">
+    <%= link_to "Claims", society_claims_path(@society), class: "btn" %>
+  </div>
+</div>
+
+<%= render "shared/budget_summary", society: @society %>
+
+<section class="card">
+  <h2>Approval ledger</h2>
+  <p class="muted">Each approved claim debits the budget exactly once.</p>
+
+  <% if @entries.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Approved at</th>
+          <th>Claim</th>
+          <th>Approved by</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @entries.each do |entry| %>
+          <tr>
+            <td><%= short_time(entry.approved_at) %></td>
+            <td><%= link_to entry.claim.title, society_claim_path(@society, entry.claim) %></td>
+            <td><%= entry.approved_by.name %></td>
+            <td class="amount"><%= money(entry.amount_cents) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="empty">No claims have been approved yet.</p>
+  <% end %>
+</section>

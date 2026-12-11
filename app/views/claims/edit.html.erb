@@ -1,0 +1,15 @@
+<% content_for :title, "Edit claim" %>
+
+<div class="page-header">
+  <div>
+    <h1>Edit claim</h1>
+    <p class="subtitle"><%= @society.name %></p>
+  </div>
+  <%= link_to "Back to claim", society_claim_path(@society, @claim), class: "btn" %>
+</div>
+
+<%= render "form",
+           claim: @claim,
+           url: society_claim_path(@society, @claim),
+           method: :patch,
+           submit_label: "Save changes" %>

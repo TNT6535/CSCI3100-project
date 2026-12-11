@@ -1,0 +1,45 @@
+<% content_for :title, "Dashboard" %>
+
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="subtitle">Your societies and their expense claims</p>
+  </div>
+</div>
+
+<% if @societies.any? %>
+  <div class="cards">
+    <% @memberships.each do |membership| %>
+      <% society = membership.society %>
+      <% counts = @claim_counts[society] || {} %>
+      <article class="card">
+        <div class="card-header">
+          <h2><%= link_to society.name, society_claims_path(society) %></h2>
+          <%= role_badge(membership.role) %>
+        </div>
+        <p class="muted"><%= society.description %></p>
+
+        <dl class="details">
+          <dt>Available budget</dt>
+          <dd class="amount"><%= money(society.available_balance_cents) %></dd>
+          <dt>Your claims</dt>
+          <dd><%= counts.values.sum %> submitted in total</dd>
+          <% if membership.officer? %>
+            <dt>Awaiting review</dt>
+            <dd><%= @pending_review_counts[society] %> claim(s) need a decision</dd>
+          <% end %>
+        </dl>
+
+        <div class="actions" style="margin-top: 16px;">
+          <%= link_to "Claims", society_claims_path(society), class: "btn btn-small" %>
+          <%= link_to "Budget", society_budget_path(society), class: "btn btn-small" %>
+          <% if membership.officer? %>
+            <%= link_to "Members", society_members_path(society), class: "btn btn-small" %>
+          <% end %>
+        </div>
+      </article>
+    <% end %>
+  </div>
+<% else %>
+  <p class="empty">You are not a member of any society yet.</p>
+<% end %>

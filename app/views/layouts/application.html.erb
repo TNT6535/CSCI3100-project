@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for?(:title) ? "#{yield(:title)} · Society Claims" : "Student Society Expense Claims" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <%# Course demonstration banner required by the project policy. %>
+    <div class="demo-banner">
+      Course demonstration for CSCI 3100 · fictional societies, amounts and receipts · no real payments
+    </div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <%= link_to "Society Claims", root_path, class: "brand" %>
+        <nav class="site-nav">
+          <% if signed_in? %>
+            <%= link_to "Dashboard", root_path, class: "nav-link" %>
+            <span class="signed-in">Signed in as <strong><%= current_user.name %></strong></span>
+            <%= button_to "Sign out", logout_path, method: :delete, class: "btn btn-small" %>
+          <% else %>
+            <%= link_to "Sign in", login_path, class: "nav-link" %>
+          <% end %>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <%= render "shared/flash" %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

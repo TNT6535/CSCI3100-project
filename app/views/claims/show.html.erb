@@ -1,0 +1,113 @@
+<% content_for :title, @claim.title %>
+
+<div class="page-header">
+  <div>
+    <p class="breadcrumb">
+      <%= link_to @society.name, society_claims_path(@society) %> / Claim #<%= @claim.id %>
+    </p>
+    <h1><%= @claim.title %></h1>
+    <p class="badges">
+      <%= status_badge(@claim) %>
+      <% if @claim.revision? %>
+        <span class="badge">rev <%= @claim.revision_number %></span>
+      <% end %>
+    </p>
+  </div>
+  <div class="actions">
+    <% if @claim.editable_by?(current_user) %>
+      <%= link_to "Edit claim", edit_society_claim_path(@society, @claim), class: "btn" %>
+    <% end %>
+    <% if @claim.revisable_by?(current_user) %>
+      <%= link_to "Revise and resubmit", new_revision_society_claim_path(@society, @claim), class: "btn btn-primary" %>
+    <% end %>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <section class="card">
+    <h2>Claim details</h2>
+    <dl class="details">
+      <dt>Claimant</dt>
+      <dd><%= @claim.claimant.name %> (<%= @claim.claimant.email %>)</dd>
+      <dt>Amount</dt>
+      <dd class="amount"><%= money(@claim.amount_cents) %></dd>
+      <dt>Category</dt>
+      <dd><%= @claim.category.humanize %></dd>
+      <dt>Date spent</dt>
+      <dd><%= short_date(@claim.spent_on) %></dd>
+      <dt>Receipt reference</dt>
+      <dd><%= @claim.receipt_reference %></dd>
+      <dt>Description</dt>
+      <dd><%= simple_format(@claim.description.presence || "No description provided.") %></dd>
+      <% if @claim.previous_claim %>
+        <dt>Revision of</dt>
+        <dd>
+          <%= link_to "##{@claim.previous_claim.id} — #{@claim.previous_claim.title}",
+                      society_claim_path(@society, @claim.previous_claim) %>
+        </dd>
+      <% end %>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Decision</h2>
+    <% if @claim.awaiting_review? %>
+      <p class="muted">Awaiting an officer decision.</p>
+    <% else %>
+      <dl class="details">
+        <dt>Status</dt>
+        <dd><%= status_badge(@claim) %></dd>
+        <dt>Reviewed by</dt>
+        <dd><%= @claim.reviewer&.name || "—" %></dd>
+        <dt>Reviewed at</dt>
+        <dd><%= short_time(@claim.reviewed_at) || "—" %></dd>
+        <dt>Note</dt>
+        <dd><%= @claim.decision_note.presence || "—" %></dd>
+      </dl>
+
+      <% if @claim.approved? %>
+        <p class="ledger-note">
+          Budget ledger: <%= money(@claim.budget_entry&.amount_cents) %> recorded
+          <%= @claim.budget_entry ? short_time(@claim.budget_entry.approved_at) : "" %>.
+        </p>
+        <p class="muted">This claim is approved and can no longer be edited.</p>
+      <% elsif @claim.rejected? %>
+        <% if @claim.already_revised? %>
+          <p class="muted">This claim was replaced by a later revision.</p>
+        <% else %>
+          <p class="muted">The claimant may revise and resubmit this claim.</p>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
+</div>
+
+<% if @claim.reviewable_by?(current_user) %>
+  <section class="card review-panel">
+    <h2>Review this claim</h2>
+    <p class="muted">
+      Approving debits <%= money(@claim.amount_cents) %> from the society budget.
+      Rejecting explains to the claimant what must change.
+    </p>
+
+    <%= form_with url: approve_society_claim_path(@society, @claim), method: :post, class: "inline-form" do %>
+      <div class="field">
+        <%= label_tag "decision_note_approve", "Approval note (optional)" %>
+        <%= text_field_tag "decision[note]", nil, id: "decision_note_approve" %>
+      </div>
+      <%= submit_tag "Approve claim", class: "btn btn-primary" %>
+    <% end %>
+
+    <%= form_with url: reject_society_claim_path(@society, @claim), method: :post, class: "inline-form" do %>
+      <div class="field">
+        <%= label_tag "decision_note_reject", "Decision note (required)" %>
+        <%= text_field_tag "decision[note]", nil, id: "decision_note_reject" %>
+      </div>
+      <%= submit_tag "Reject claim", class: "btn btn-danger" %>
+    <% end %>
+  </section>
+<% end %>
+
+<div class="actions">
+  <%= link_to "Back to claims", society_claims_path(@society), class: "btn" %>
+</div>

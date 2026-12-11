@@ -1,0 +1,31 @@
+<% content_for :title, "Sign in" %>
+
+<div class="auth-card">
+  <h1>Sign in</h1>
+  <p class="muted">Student society expense claims · course demonstration</p>
+
+  <%= form_with url: login_path, method: :post, class: "form", data: { turbo: false } do %>
+    <div class="field">
+      <%= label_tag :email, "Email" %>
+      <%= email_field_tag :email, params[:email], autofocus: true, autocomplete: "username", required: true %>
+    </div>
+    <div class="field">
+      <%= label_tag :password, "Password" %>
+      <%= password_field_tag :password, nil, autocomplete: "current-password", required: true %>
+    </div>
+    <div class="form-actions">
+      <%= submit_tag "Sign in", class: "btn btn-primary" %>
+    </div>
+  <% end %>
+
+  <%# Demo credentials are seeded by db/seeds.rb and documented in the README. %>
+  <div class="demo-accounts">
+    <p><strong>Demo accounts</strong> (password: <code>password123</code>)</p>
+    <p>
+      Officer: <code>olivia@example.com</code> (Computer Science Society) ·
+      Member: <code>alice@example.com</code> (Computer Science Society)<br>
+      Officer: <code>owen@example.com</code> (Business Society) ·
+      Member: <code>carol@example.com</code> (Business Society)
+    </p>
+  </div>
+</div>

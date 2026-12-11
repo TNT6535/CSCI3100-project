@@ -1,0 +1,15 @@
+<% content_for :title, "Submit a claim" %>
+
+<div class="page-header">
+  <div>
+    <h1>Submit a claim</h1>
+    <p class="subtitle"><%= @society.name %></p>
+  </div>
+  <%= link_to "Back to claims", society_claims_path(@society), class: "btn" %>
+</div>
+
+<%= render "form",
+           claim: @claim,
+           url: society_claims_path(@society),
+           method: :post,
+           submit_label: "Submit claim" %>

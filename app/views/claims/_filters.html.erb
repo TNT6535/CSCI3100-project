@@ -1,0 +1,44 @@
+<%#
+  Search and filter form for the claims list.
+  Local: society, filters (Hash of the current filter params).
+%>
+<% status_options = [["Any status", ""]] + Claim.statuses.keys.map { |s| [s.humanize, s] } %>
+<% category_options = [["Any category", ""]] + Claim.categories.keys.map { |c| [c.humanize, c] } %>
+
+<%= form_with url: society_claims_path(society), method: :get, class: "filters", data: { turbo: false } do %>
+  <div class="field">
+    <%= label_tag :q, "Search" %>
+    <%= text_field_tag :q, filters[:q], placeholder: "Title or description" %>
+  </div>
+  <div class="field">
+    <%= label_tag :status, "Status" %>
+    <%= select_tag :status, options_for_select(status_options, filters[:status]) %>
+  </div>
+  <div class="field">
+    <%= label_tag :category, "Category" %>
+    <%= select_tag :category, options_for_select(category_options, filters[:category]) %>
+  </div>
+  <div class="field">
+    <%= label_tag :claimant, "Claimant" %>
+    <%= text_field_tag :claimant, filters[:claimant], placeholder: "Name" %>
+  </div>
+  <div class="field">
+    <%= label_tag :min_amount, "Min amount" %>
+    <%= text_field_tag :min_amount, filters[:min_amount], placeholder: "0.00" %>
+  </div>
+  <div class="field">
+    <%= label_tag :max_amount, "Max amount" %>
+    <%= text_field_tag :max_amount, filters[:max_amount], placeholder: "0.00" %>
+  </div>
+  <div class="field">
+    <%= label_tag :from, "From" %>
+    <%= date_field_tag :from, filters[:from] %>
+  </div>
+  <div class="field">
+    <%= label_tag :to, "To" %>
+    <%= date_field_tag :to, filters[:to] %>
+  </div>
+  <div class="field">
+    <%= submit_tag "Apply filters", class: "btn" %>
+  </div>
+<% end %>

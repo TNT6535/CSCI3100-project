@@ -1,0 +1,9 @@
+<% content_for :title, "Access denied" %>
+
+<div class="auth-card">
+  <h1>Access denied</h1>
+  <p class="muted"><%= @message %></p>
+  <div class="actions" style="margin-top: 20px;">
+    <%= link_to "Back to dashboard", root_path, class: "btn btn-primary" %>
+  </div>
+</div>

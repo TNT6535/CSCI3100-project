@@ -1,0 +1,15 @@
+<%# Budget allocation, approved spending and what is left for the society. %>
+<section class="budget-summary" aria-label="Budget summary">
+  <div class="stat">
+    <span class="stat-label">Allocated budget</span>
+    <span class="stat-value"><%= money(society.budget_cents) %></span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Approved claims</span>
+    <span class="stat-value"><%= money(society.spent_cents) %></span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Available balance</span>
+    <span class="stat-value"><%= money(society.available_balance_cents) %></span>
+  </div>
+</section>

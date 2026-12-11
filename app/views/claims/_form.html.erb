@@ -1,0 +1,52 @@
+<%#
+  Shared claim form.
+  Locals: claim, url, method, submit_label.
+%>
+<%= form_with model: claim, scope: :claim, url: url, method: method, class: "form" do |f| %>
+  <% if claim.errors.any? %>
+    <div class="errors" role="alert">
+      <h2><%= pluralize(claim.errors.count, "error") %> stopped this claim from being saved</h2>
+      <ul>
+        <% claim.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :title, "Title" %>
+    <%= f.text_field :title, required: true, placeholder: "e.g. MTR fare to campus" %>
+  </div>
+
+  <div class="field">
+    <%= f.label :description, "Description" %>
+    <%= f.text_area :description, rows: 3, placeholder: "What was this expense for?" %>
+  </div>
+
+  <div class="field">
+    <%= f.label :category, "Category" %>
+    <%= f.select :category, Claim.categories.keys.map { |category| [category.humanize, category] } %>
+  </div>
+
+  <div class="field">
+    <%= f.label :amount, "Amount" %>
+    <%= f.text_field :amount, inputmode: "decimal", placeholder: "0.00" %>
+  </div>
+
+  <div class="field">
+    <%= f.label :spent_on, "Date spent" %>
+    <%= f.date_field :spent_on %>
+  </div>
+
+  <div class="field">
+    <%= f.label :receipt_reference, "Receipt reference" %>
+    <%= f.text_field :receipt_reference, placeholder: "receipt-001.pdf" %>
+  </div>
+
+  <p class="muted">Demo only: enter a fictional receipt reference, never a real receipt.</p>
+
+  <div class="form-actions">
+    <%= f.submit submit_label, class: "btn btn-primary" %>
+  </div>
+<% end %>

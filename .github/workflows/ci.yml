@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: RSpec, Cucumber and coverage
+    runs-on: ubuntu-latest
+
+    env:
+      RAILS_ENV: test
+      COVERAGE: "true"
+      CI: "true"
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.8"
+          bundler-cache: true
+
+      - name: Prepare the test database
+        run: bundle exec rails db:test:prepare
+
+      - name: Check eager loading (Zeitwerk)
+        run: bundle exec rails zeitwerk:check
+
+      - name: Unit and request specs (RSpec)
+        run: bundle exec rspec
+
+      - name: Acceptance tests (Cucumber)
+        run: bundle exec cucumber --publish-quiet
+
+      - name: Keep the coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: warn

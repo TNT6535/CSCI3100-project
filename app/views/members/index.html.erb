@@ -1,0 +1,34 @@
+<% content_for :title, "Members" %>
+
+<div class="page-header">
+  <div>
+    <h1>Members</h1>
+    <p class="subtitle"><%= @society.name %></p>
+  </div>
+  <div class="actions">
+    <%= link_to "Claims", society_claims_path(@society), class: "btn" %>
+  </div>
+</div>
+
+<section class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Member since</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @memberships.each do |membership| %>
+        <tr>
+          <td><%= membership.user.name %></td>
+          <td><%= membership.user.email %></td>
+          <td><%= role_badge(membership.role) %></td>
+          <td><%= short_date(membership.created_at.to_date) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

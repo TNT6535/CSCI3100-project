@@ -1,0 +1,23 @@
+<% content_for :title, "Revise claim" %>
+
+<div class="page-header">
+  <div>
+    <h1>Revise and resubmit</h1>
+    <p class="subtitle">
+      <%= @society.name %> · replaces claim #<%= @claim.id %> (<%= @claim.revision_number > 1 ? "revision #{@claim.revision_number}" : "original" %>)
+    </p>
+  </div>
+  <%= link_to "Back to claim", society_claim_path(@society, @claim), class: "btn" %>
+</div>
+
+<section class="card">
+  <h2>Why it was rejected</h2>
+  <p class="muted">Decision by <%= @claim.reviewer&.name || "an officer" %>:</p>
+  <p><%= @claim.decision_note.presence || "No note was recorded." %></p>
+</section>
+
+<%= render "claims/form",
+           claim: @revision,
+           url: revision_society_claim_path(@society, @claim),
+           method: :post,
+           submit_label: "Resubmit revised claim" %>

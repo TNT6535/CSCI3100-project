@@ -1,0 +1,55 @@
+<% content_for :title, "Claims" %>
+
+<div class="page-header">
+  <div>
+    <h1>Claims</h1>
+    <p class="subtitle"><%= @society.name %></p>
+  </div>
+  <div class="actions">
+    <%= link_to "Submit a claim", new_society_claim_path(@society), class: "btn btn-primary" %>
+    <%= link_to "Budget", society_budget_path(@society), class: "btn" %>
+    <% if @society.officer?(current_user) %>
+      <%= link_to "Members", society_members_path(@society), class: "btn" %>
+    <% end %>
+  </div>
+</div>
+
+<%= render "shared/budget_summary", society: @society %>
+
+<%= render "claims/filters", society: @society, filters: @filters %>
+
+<% if @claims.any? %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Claim</th>
+        <th>Claimant</th>
+        <th>Category</th>
+        <th>Amount</th>
+        <th>Spent on</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @claims.each do |claim| %>
+        <tr>
+          <td>
+            <%= link_to claim.title, society_claim_path(@society, claim) %>
+            <% if claim.revision? %>
+              <span class="badge">rev <%= claim.revision_number %></span>
+            <% end %>
+          </td>
+          <td><%= claim.claimant.name %></td>
+          <td><%= claim.category.humanize %></td>
+          <td class="amount"><%= money(claim.amount_cents) %></td>
+          <td><%= short_date(claim.spent_on) %></td>
+          <td><%= status_badge(claim) %></td>
+          <td><%= link_to "View", society_claim_path(@society, claim) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="empty">No claims match your filters.</p>
+<% end %>
