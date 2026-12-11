@@ -100,7 +100,7 @@ is described in [`specs/testing-strategy.md`](specs/testing-strategy.md).
 
 | Component | Version |
 | --- | --- |
-| Ruby | 3.3.8 |
+| Ruby | 3.3.14 (CI/Render; local development ran 3.3.8) |
 | Rails | 7.1.6 |
 | Database | SQLite 3 (`sqlite3` gem 2.10) |
 | Web server | Puma 8.2 |
@@ -108,9 +108,15 @@ is described in [`specs/testing-strategy.md`](specs/testing-strategy.md).
 | Acceptance tests | Cucumber 9.2 (`cucumber-rails`), Capybara 3.40 |
 | Coverage | SimpleCov 0.22 |
 
+CI and Render use **Ruby 3.3.14** (`.ruby-version` and the `RUBY VERSION` entry in
+`Gemfile.lock`; Render reads the lockfile first). The Gemfile accepts the whole
+3.3 series so a local 3.3.x also works. If `bundle install` rewrites the
+lockfile's `RUBY VERSION` to your local patch level, set it back to 3.3.14
+before pushing.
+
 ## Setup, Seeding, Run & Test
 
-Prerequisites: Ruby 3.3.8 and Bundler. Node.js is not required (import maps are
+Prerequisites: Ruby 3.3.x and Bundler. Node.js is not required (import maps are
 used for the small amount of JavaScript).
 
 ```bash
@@ -181,7 +187,7 @@ claim lifecycle, organization isolation and the permission checks.
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and
 pull request:
 
-1. install dependencies with `ruby/setup-ruby` (Ruby 3.3.8),
+1. install dependencies with `ruby/setup-ruby` (Ruby 3.3.x; `3.3` resolves to 3.3.14),
 2. `bundle exec rails db:test:prepare`,
 3. `bundle exec rails zeitwerk:check`,
 4. `bundle exec rspec` (with coverage), and

@@ -22,7 +22,9 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3.8"
+          # "3.3" resolves to the latest 3.3.x built for the runner image
+          # (3.3.14), matching the version Render uses.
+          ruby-version: "3.3"
           bundler-cache: true
 
       - name: Prepare the test database

@@ -1,6 +1,8 @@
 source "https://rubygems.org"
 
-ruby "3.3.8"
+# Ruby 3.3 series. Render and GitHub Actions use the patched 3.3.14 release;
+# the flexible requirement also allows the local 3.3.8 toolchain.
+ruby "~> 3.3.0"
 
 # --- Framework --------------------------------------------------------------
 # Rails 7.1.6 (pinned to the runtime version documented in README.md).
